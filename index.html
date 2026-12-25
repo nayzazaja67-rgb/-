@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>เพลงของฉัน</title>
+<meta name="claude:search" content="เว็บฟังเพลง MP3 ส่วนตัวแบบ Spotify. เพิ่มไฟล์เพลง จัดคลัง สร้างอัลบั้มและเพลย์ลิสต์ โดยเก็บข้อมูลในเบราว์เซอร์. A personal MP3 music player with library and playlists.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f2f8;--panel:#fff;--hi:#e9e7f3;--tx:#1b1830;--mu:#66627d;--ac:#c2305a;--on:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e0c18;--panel:#181527;--hi:#262139;--tx:#f4f2ff;--mu:#a29dbd;--ac:#ff6f91;--on:#1b0b14;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0e0c18;--panel:#181527;--hi:#262139;--tx:#f4f2ff;--mu:#a29dbd;--ac:#ff6f91;--on:#1b0b14;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--tx);font:14px/1.5 Prompt,system-ui,sans-serif;display:grid;grid-template:minmax(0,1fr) auto/230px minmax(0,1fr);gap:8px;padding:8px}
+nav,main,footer{background:var(--panel);border-radius:10px}
+nav,main{overflow:auto;padding:14px}
+main{padding:22px}
+footer{grid-column:1/-1;display:grid;grid-template-columns:1fr 2fr 1fr;gap:12px;align-items:center;padding:10px 16px}
+button,input,select{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;border-radius:6px;padding:5px 9px}
+button:hover{background:var(--hi)}
+:focus-visible{outline:2px solid var(--ac)}
+.nv{display:block;width:100%;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nv.on{background:var(--hi);font-weight:500;color:var(--ac)}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-5px;flex:none}
+.ic.f{fill:currentColor}
+.nv .ic{margin-right:10px}
+#ctl button{width:38px;height:38px;padding:0;border-radius:50%;vertical-align:middle}
+.cv .ic{width:40%;height:40%;min-width:18px;min-height:18px}
+.logo{display:flex;gap:10px;align-items:center;font-size:17px;font-weight:700;margin:0 4px 14px;white-space:nowrap}
+.logo svg{width:34px;height:34px;flex:none}
+.chip{background:var(--hi);border-radius:99px;padding:7px 16px}
+.eq{display:flex;gap:4px;overflow-x:auto;padding:12px;background:var(--hi);border-radius:10px}
+.eq label{flex:1;min-width:34px;display:flex;flex-direction:column;align-items:center;font-size:12px}
+.eq input{writing-mode:vertical-lr;direction:rtl;width:24px;height:180px}
+.bar label{flex:1;min-width:220px}
+@media(max-width:700px){.logo{margin:0;flex:none}.logo span{display:none}}
+.btn{background:var(--ac);color:var(--on);border-radius:99px;padding:7px 18px;font-weight:500}
+.btn:hover{background:var(--ac);filter:brightness(1.08)}
+h1{font-size:clamp(26px,5vw,48px);line-height:1.3}
+h3{margin:18px 4px 6px;font-size:13px;color:var(--mu)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+input[type=search],input[type=text],select{background:var(--hi);border:0;border-radius:6px;padding:7px 10px;max-width:100%}
+.row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:6px;border-radius:8px}
+.row:hover{background:var(--hi)}
+.row.on b{color:var(--ac)}
+.row b,.row small,#now b,#now small{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+small{color:var(--mu);font-weight:400}
+.cv{width:44px;height:44px;border-radius:6px;color:#fff;display:grid;place-items:center;font-size:18px;padding:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.card{text-align:left;padding:10px}
+.card .cv{width:100%;height:auto;aspect-ratio:1;font-size:44px;margin-bottom:8px}
+#ctl{text-align:center}
+#pp{background:var(--tx);color:var(--panel);border-radius:50%;width:40px;height:40px}
+.tl{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--mu)}
+input[type=range]{accent-color:var(--ac);width:100%}
+.act{color:var(--ac)}
+#vol{justify-self:end;max-width:130px}
+dialog{background:var(--panel);color:var(--tx);border:0;border-radius:12px;padding:20px;width:min(340px,92vw);margin:auto}
+dialog::backdrop{background:#0008}
+dialog input{width:100%;margin-bottom:8px}
+@media(max-width:700px){body{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}nav{display:flex;gap:4px;padding:8px}nav h3{display:none}.nv{width:auto;flex:none}#lists{display:flex}footer{grid-template-columns:minmax(0,1fr)}#vol{display:none}main{padding:14px}}
+#vz{grid-column:1/-1;width:100%;height:72px;cursor:pointer}
+#vz.big{height:240px}
+.sw{display:flex;gap:12px;align-items:center;background:var(--hi);border-radius:99px;padding:8px 20px 8px 8px;font-weight:700}
+.sw i{width:58px;height:32px;border-radius:99px;background:var(--mu);position:relative;transition:.25s}
+.sw i::after{content:'';position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 5px #0006;transition:.25s}
+.sw[aria-checked=true] i{background:linear-gradient(90deg,#ff8a6b,#ff4f9a,#8b5cf6);box-shadow:0 0 14px #ff4f9a88}
+.sw[aria-checked=true] i::after{left:29px}
+body{padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
+@media(max-width:700px){body{gap:6px}nav{scrollbar-width:none}.nv{border-radius:99px;padding:8px 14px}footer{gap:4px;padding:8px 12px;text-align:center}#vz{height:44px}#vz.big{height:160px}#ctl button{width:44px;height:44px}#pp{width:52px!important;height:52px!important}h1{font-size:26px}.sw{width:100%;justify-content:center}.chip,.btn{padding:8px 13px}.bar label{min-width:100%}.eq input{height:160px}.row{gap:8px}.row button:not(.cv){padding:8px 6px}}
+@media(orientation:landscape) and (max-height:500px){body{grid-template:minmax(0,1fr) auto/150px minmax(0,1fr);gap:5px;padding-top:5px;padding-bottom:5px;font-size:13px}nav{display:block;padding:8px}.logo{margin:0 0 6px}.nv{display:block;width:100%;padding:5px 8px}#lists{display:block}main{padding:10px 14px}h1{font-size:22px}.bar{margin:8px 0}footer{grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:2px 12px;padding:4px 12px;text-align:left}#ctl{text-align:center}#vol{display:none}#vz{height:26px}#vz.big{height:100px}#ctl button{width:32px;height:30px}#pp{width:34px!important;height:34px!important}.eq input{height:110px}}
+#pq{width:100%;height:280px;background:var(--hi);border-radius:12px;touch-action:none;cursor:grab}
+@media(orientation:landscape) and (max-height:500px){#pq{height:170px}}
+summary{cursor:pointer;margin:10px 0;font-weight:500}
+.seg{display:inline-flex;gap:4px;background:var(--hi);border-radius:99px;padding:4px;margin-bottom:12px}
+.seg button{border-radius:99px;padding:7px 20px}
+.seg button[aria-pressed=true]{background:var(--ac);color:var(--on);font-weight:500}
+[data-eqm=classic] .pro,[data-eqm=pro] .classic{display:none}
+/* แถบเลื่อนแบบเรียบ */
+input:where([type=range]){-webkit-appearance:none;appearance:none;background:transparent;border:0;box-shadow:none;height:24px;-webkit-tap-highlight-color:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:9px;border:0;box-shadow:none;background:color-mix(in srgb,var(--ac) 28%,transparent)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-5.5px;border-radius:50%;border:0;box-shadow:none;background:var(--ac)}
+input[type=range]::-moz-range-track{height:5px;border-radius:9px;border:0;background:color-mix(in srgb,var(--ac) 28%,transparent)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;border:0;box-shadow:none;background:var(--ac)}
+.eq input[type=range]::-webkit-slider-runnable-track{width:5px;height:100%}
+.eq input[type=range]::-webkit-slider-thumb{margin-top:0;margin-left:-5.5px}
+.eq input[type=range]::-moz-range-track{width:5px;height:100%}
+/* สกอร์บาร์ตามธีม */
+:where(*){scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--ac) 45%,transparent) transparent}
+@supports not (scrollbar-color:auto){::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--ac) 45%,transparent);border-radius:9px}}
+#art,nav [data-v=now]{display:none}
+#appbtn{position:fixed;z-index:5;top:calc(env(safe-area-inset-top,0px) + 12px);right:14px;width:40px;height:40px;border-radius:50%;background:var(--hi);padding:0}
+body.app{grid-template:minmax(0,1fr) auto auto/minmax(0,1fr);gap:6px;max-width:480px;margin:0 auto}
+body.app main{order:1;padding:16px 14px}
+body.app footer{order:2;grid-column:auto;grid-template-columns:minmax(0,1fr) auto;padding:8px 12px;border-radius:18px;text-align:left}
+body.app nav{order:3;display:flex;gap:2px;padding:6px;overflow:visible;border-radius:18px}
+body.app nav .logo,body.app nav h3,body.app #lists,body.app #vol,body.app #vz,body.app #sh,body.app #rp,body.app .tl{display:none}
+body.app .nv{flex:1;width:auto;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;padding:6px 2px;border-radius:12px}
+body.app nav [data-v=now]{display:flex}
+body.app .nv .ic{margin:0;width:22px;height:22px}
+body.app h1{font-size:24px;padding-right:48px}
+body.app main>h1+.bar{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}
+body.app main>h1+.bar button{flex:none}
+body.app .bar label{min-width:100%;background:var(--hi);border-radius:14px;padding:10px 14px}
+body.app .sw{width:100%;justify-content:center}
+body.app .seg{display:flex}
+body.app .seg button{flex:1}
+body.app #pq{height:250px}
+body.app[data-view=now]{grid-template-rows:minmax(0,1fr) auto}
+body.app[data-view=now] main{display:none}
+body.app[data-view=now] footer{display:flex;flex-direction:column;justify-content:safe center;gap:2.5vh;overflow:auto;text-align:center;padding:20px;background:linear-gradient(170deg,color-mix(in srgb,var(--ac) 28%,var(--panel)),var(--panel) 60%)}
+body.app[data-view=now] #art{display:grid;place-items:center;flex:none;align-self:center;width:min(68vw,34vh,300px);aspect-ratio:1;border-radius:50%;color:#fff;font-size:56px;background:linear-gradient(140deg,#ff8a6b,#8b5cf6);border:10px solid #15121f;box-shadow:0 16px 40px #0007;animation:spin 12s linear infinite paused}
+body.app.playing #art{animation-play-state:running!important}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#art{animation:none!important}}
+body.app[data-view=now] #now{font-size:18px}
+body.app[data-view=now] #vz{display:block;height:70px;flex:none}
+body.app[data-view=now] .tl{display:flex}
+body.app[data-view=now] :is(#sh,#rp){display:inline-block}
+body.app[data-view=now] #pp{width:64px!important;height:64px!important;margin:0 8px;background:linear-gradient(135deg,#ff8a6b,#ff4f9a,#8b5cf6);color:#fff}
+@media(orientation:landscape) and (max-height:500px){body.app{max-width:none}body.app .nv{flex-direction:row;justify-content:center;gap:6px}body.app[data-view=now] footer{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto;align-content:center;gap:4px 24px;padding:8px 56px 8px 16px}body.app[data-view=now] #art{grid-area:1/1/4/2;width:min(50vh,30vw)}body.app[data-view=now] #now{grid-area:1/2}body.app[data-view=now] #vz{grid-area:2/2;height:40px}body.app[data-view=now] #ctl{grid-area:3/2}}
+</style>
+</head>
+<body>
+<nav></nav>
+<main></main>
+<footer>
+<canvas id="vz" title="กดเพื่อขยายหรือย่อ" aria-label="กราฟเสียง"></canvas>
+<div id="art">♪</div>
+<div id="now"><small>เลือกเพลงเพื่อเริ่มฟัง</small></div>
+<div id="ctl">
+<button id="sh" aria-label="สุ่มเพลง">🔀</button>
+<button id="pv" aria-label="ก่อนหน้า">⏮</button>
+<button id="pp" aria-label="เล่นหรือหยุด">▶</button>
+<button id="nx" aria-label="ถัดไป">⏭</button>
+<button id="rp" aria-label="เล่นซ้ำเพลงเดิม">🔂</button>
+<div class="tl"><span id="t0">0:00</span><input id="sk" type="range" min="0" max="1000" value="0" aria-label="ตำแหน่งเพลง"><span id="t1">0:00</span></div>
+</div>
+<input id="vol" type="range" min="0" max="1" step=".01" value=".8" aria-label="ระดับเสียง">
+</footer>
+<dialog></dialog>
+<button id="appbtn"></button>
+<input id="file" type="file" accept="audio/*,.mp3" multiple hidden>
+<script>
+const $=s=>document.querySelector(s);let au=new Audio(),au2=new Audio(),listId=null,tm;
+const P={home:'M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10',lib:'M4 4v16M9 4v16M14 5l5 15',plus:'M12 5v14M5 12h14',play:'M8 5l11 7-11 7z',pause:'M8 5v14M16 5v14',prev:'M18 5L8 12l10 7zM5 5v14',next:'M6 5l10 7-10 7zM19 5v14',shuf:'M3 7h3c5 0 7 10 12 10h3M3 17h3c5 0 7-10 12-10h3M18 4l3 3-3 3M18 14l3 3-3 3',rep:'M17 3l3 3-3 3M4 11V9a3 3 0 013-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 01-3 3H4',edit:'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',del:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5',up:'M12 19V5M6 11l6-6 6 6',down:'M12 5v14M6 13l6 6 6-6',x:'M6 6l12 12M18 6L6 18',note:'M9 18V5l11-2v13M9 18a3 3 0 11-6 0 3 3 0 016 0zM20 16a3 3 0 11-6 0 3 3 0 016 0z'};
+const ic=n=>`<svg class="ic${'play pause prev next'.includes(n)?' f':''}" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
+for(const [i,n] of [['sh','shuf'],['pv','prev'],['pp','play'],['nx','next'],['rp','rep']])$('#'+i).innerHTML=ic(n);
+let db,songs=[],lists=[],view='home',q='',sort='new',queue=[],cur,shuf=false,rep=false;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const art=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return `background:linear-gradient(140deg,hsl(${h} 65% 55%),hsl(${(h+70)%360} 60% 30%))`};
+const fmt=t=>isFinite(t)?Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'):'0:00';
+const req=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const store=n=>db.transaction(n,'readwrite').objectStore(n);
+async function save(n,o){if(n==='songs'&&o.url)return;try{if(db)await req(store(n).put(o))}catch(e){alertBox('บันทึกไม่สำเร็จ พื้นที่เบราว์เซอร์อาจเต็ม')}}
+async function del(n,id){try{if(db)await req(store(n).delete(id))}catch(e){alertBox('ลบไม่สำเร็จ')}}
+
+// เพลงตัวอย่าง: สังเคราะห์เสียงเป็น WAV ในเครื่อง
+function tone(notes,step){
+  const r=11025,n=Math.floor(r*step),len=n*notes.length*3,v=new DataView(new ArrayBuffer(44+len*2));
+  const w=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+  w(0,'RIFF');v.setUint32(4,36+len*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,r,true);v.setUint32(28,r*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,len*2,true);
+  for(let i=0;i<len;i++){const f=220*2**(notes[Math.floor(i/n)%notes.length]/12),t=i/r,e=Math.exp(-4*(i%n)/n);v.setInt16(44+i*2,(Math.sin(6.283*f*t)+.4*Math.sin(3.1416*f*t))*e*9000,true)}
+  return new Blob([v],{type:'audio/wav'});
+}
+
+function ask(title,fields,ok,label='บันทึก'){
+  const d=$('dialog');
+  d.innerHTML=`<b>${esc(title)}</b><p></p>`+fields.map(f=>`<input type="text" placeholder="${f[0]}" aria-label="${f[0]}" value="${esc(f[1])}">`).join('')+`<div class="bar"><button class="btn" id="ok">${label}</button><button id="no">ยกเลิก</button></div>`;
+  $('#no').onclick=()=>d.close();
+  $('#ok').onclick=()=>{const v=[...d.querySelectorAll('input')].map(i=>i.value.trim());if(v.some(x=>!x))return;d.close();ok(v)};
+  d.showModal();
+}
+function alertBox(m){ask(m,[],()=>{},'ตกลง')}
+
+function shown(){
+  const l=lists.find(x=>x.id===view);
+  let a=l?l.ids.map(i=>songs.find(s=>s.id===i)).filter(Boolean):[...songs];
+  if(q)a=a.filter(s=>(s.title+' '+s.artist).toLowerCase().includes(q.toLowerCase()));
+  if(!l&&sort!=='new')a.sort((x,y)=>x[sort].localeCompare(y[sort],'th'));
+  else if(!l)a.reverse();
+  return a;
+}
+function rows(){
+  const l=lists.find(x=>x.id===view),a=shown();
+  return a.map(s=>`<div class="row${s.id===cur?' on':''}" data-id="${s.id}"><button class="cv" style="${art(s.artist)}" data-a="play" aria-label="เล่น ${esc(s.title)}">${ic('play')}</button><div><b>${esc(s.title)}</b><small>${esc(s.artist)}</small></div><div>${(l?[['up','up','เลื่อนขึ้น'],['down','down','เลื่อนลง'],['out','x','เอาออกจากอัลบั้ม']]:[['add','plus','เพิ่มลงอัลบั้ม'],['edit','edit','แก้ไข'],['del','del','ลบเพลง']]).map(([a,n,t])=>`<button data-a="${a}" aria-label="${t}" title="${t}">${ic(n)}</button>`).join('')}</div></div>`).join('')||`<p><small>${q?'ไม่พบเพลงที่ค้นหา':l?'ยังไม่มีเพลง ไปที่คลังเพลงแล้วกด ＋':'ยังไม่มีเพลง กด “เพิ่มเพลง”'}</small></p>`;
+}
+const cards=()=>'<div class="grid">'+lists.map(l=>`<button class="card" data-v="${l.id}"><span class="cv" style="${art(l.name)}">${ic('note')}</span><b>${esc(l.name)}</b><br><small>${l.ids.length} เพลง</small></button>`).join('')+'</div>';
+function render(){
+  const nb=(v,t)=>`<button class="nv${view===v?' on':''}" data-v="${v}">${t}</button>`;
+  $('nav').innerHTML='<div class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff8a6b"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs><rect width="40" height="40" rx="12" fill="url(#lg)"/><path d="M10 17v6M15 12v16M20 8v24M25 14v12M30 18v4" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg><span>เพลงของฉัน</span></div>'+nb('home',ic('home')+'หน้าแรก')+nb('lib',ic('lib')+'คลังเพลง')+'<h3>อัลบั้ม / เพลย์ลิสต์</h3><button class="nv" data-a="new">'+ic('plus')+'สร้างใหม่</button><div id="lists">'+lists.map(l=>nb(l.id,esc(l.name))).join('')+'</div>';
+  $('nav').querySelector('[data-v=lib]').insertAdjacentHTML('afterend',nb('eq',ic('eq')+'ปรับเสียง EQ'));
+  $('nav').insertAdjacentHTML('beforeend',nb('now',ic('note')+'กำลังเล่น'));
+  document.body.dataset.view=view;
+  if(view==='now'){$('main').innerHTML='';return}
+  if(view==='eq')return eqView();
+  const l=lists.find(x=>x.id===view);
+  const add='<button class="btn" data-a="upload">เพิ่มเพลง</button>';
+  if(view==='home')$('main').innerHTML=`<h1>เพลงของฉัน</h1><div class="bar">${add}</div><h2>อัลบั้มของคุณ</h2>${cards()}<h2 style="margin-top:22px">เพิ่มล่าสุด</h2><div id="rows">${rows()}</div>`;
+  else $('main').innerHTML=`<h1>${l?esc(l.name):'คลังเพลง'}</h1><div class="bar">${l?'<button class="btn" data-a="all">เล่นทั้งหมด</button><button data-a="rename">เปลี่ยนชื่อ</button><button data-a="drop">ลบอัลบั้ม</button>':add+`<select id="so" aria-label="เรียงตาม"><option value="new">ล่าสุด</option><option value="title">ชื่อเพลง</option><option value="artist">ศิลปิน</option></select>`}<input type="search" id="q" placeholder="ค้นหาเพลงหรือศิลปิน" value="${esc(q)}"></div><div id="rows">${rows()}</div>`;
+  if($('#so'))$('#so').value=sort;
+}
+
+function play(id,q2){
+  const s=songs.find(x=>x.id===id);if(!s)return;
+  if(q2){queue=q2;listId=lists.some(l=>l.id===view)?view:null}
+  cur=id;fx();clearTimeout(tm);
+  const cross=fade>0&&ac&&!au.paused;
+  if(cross)[au,au2]=[au2,au];else au2.pause();
+  URL.revokeObjectURL(au.u);au.u=s.blob?URL.createObjectURL(s.blob):'';au.src=au.u||s.url;au.loop=rep;au.volume=$('#vol').value;
+  if(ac){au.n.gain.cancelScheduledValues(0);au.n.gain.value=loud(s);ramp(au,cross?0:1,1);ramp(au2,cross?1:0,0)}
+  au.play().catch(()=>{});
+  if(cross){const o=au2;tm=setTimeout(()=>{if(o!==au)o.pause()},fade*1000)}
+  $('#now').innerHTML=`<b>${esc(s.title)}</b><small>${esc(s.artist)}</small>`;
+  $('#art').style.background=art(s.artist);
+  measure(s);
+  const nx=songs.find(x=>x.id===queue[(queue.indexOf(id)+1)%queue.length]);if(nx)measure(nx);
+  if($('#rows'))$('#rows').innerHTML=rows();
+}
+function ramp(a,from,to){const t=ac.currentTime,g=a.f.gain;g.cancelScheduledValues(t);g.setValueAtTime(from,t);g.linearRampToValueAtTime(to,t+(fade||.05))}
+// ความดังเท่ากัน: วัดค่าเฉลี่ยของแต่ละเพลงครั้งเดียวแล้วเก็บไว้
+const loud=s=>norm&&s.lv!==undefined?10**(Math.max(-12,Math.min(9,-16-s.lv,3-s.pk))/20):1;
+async function measure(s){
+  if(!ac||s.lv!==undefined||!s.blob)return;
+  try{
+    const buf=await ac.decodeAudioData(await s.blob.arrayBuffer()),n=Math.floor(buf.sampleRate*.4);
+    const ch=[...Array(buf.numberOfChannels).keys()].map(c=>buf.getChannelData(c)),v=[];let peak=1e-4;
+    for(let i=0;i<buf.length;i+=n){let sum=0,c=0;for(const d of ch)for(let j=i;j<Math.min(i+n,d.length);j++){const x=d[j];sum+=x*x;c++;if(Math.abs(x)>peak)peak=Math.abs(x)}if(sum/c>1e-5)v.push(sum/c)}
+    if(!v.length)return;
+    const mean=a=>a.reduce((p,x)=>p+x,0)/a.length,m=mean(v);
+    s.lv=10*Math.log10(mean(v.filter(x=>x>m*.1)));s.pk=20*Math.log10(peak);
+    if(!songs.includes(s))return;
+    save('songs',s);if(cur===s.id)au.n.gain.setTargetAtTime(loud(s),ac.currentTime,.5);
+  }catch(e){}
+}
+function step(d){
+  if(!queue.length)return;
+  let i=queue.indexOf(cur)+d;
+  if(shuf&&queue.length>1){do i=Math.floor(Math.random()*queue.length);while(queue[i]===cur)}
+  play(queue[(i+queue.length)%queue.length]);
+}
+const HZ=[10,16,25,31,40,50,63,80,100,125,160,200,315,500,800,1250,2000,4000,8000,16000],AN=[25,63,125,315,800,2000,5000,12000];
+// [เกนตามจุด AN], บูสต์เบส dB, 3D %, เสียงร้อง dB
+const PRE={'ปกติ':[[0,0,0,0,0,0,0,0],0,0,0],'ครบทุกแนว':[[0,2,.5,-1.5,0,.5,1.5,2],3,20,1.5],'ป๊อป':[[0,1.5,.5,-1,0,1,1,1.5],2,20,1.5],'ร็อค':[[0,2,1,-1.5,-.5,1,2,1.5],2.5,20,1],'แจ๊ส':[[0,1,1,0,0,0,.5,1.5],1,30,1],'คลาสสิก':[[0,0,0,0,0,0,.5,1.5],0,35,0],'ฮิปฮอป':[[0,3,1,-1.5,0,.5,1,1],4,15,1],'EDM':[[0,2.5,1,-2,-.5,.5,2,2.5],4,35,.5],'เสียงร้อง':[[-3,-2,-1,-1.5,.5,1.5,.5,1],0,10,4],'ลูกทุ่ง':[[0,1,0,-1,.5,1,1,1.5],2,20,3],'หมอลำ':[[0,2,.5,-1.5,0,1.5,1.5,1],3.5,20,2.5],'รถแห่':[[0,4,1.5,-2.5,-.5,1,2,2],5,35,2]};
+const flat=()=>({g:HZ.map(()=>0),bass:0,d:0,voc:0,vol:3,clear:0,punch:0,p:[[60,0,.7],[150,0,1],[400,0,1],[1200,0,1],[3500,0,1],[10000,0,.7]],name:'ปกติ',off:false});
+let eq=flat(),ac,pre,hp,low,mud,voc,air,width,bands,clr,pun,par,anz,sel=0;
+try{eq={...eq,...JSON.parse(localStorage.getItem('eq2'))}}catch(e){}
+const fade=5,norm=true;
+function apply(){
+  try{localStorage.setItem('eq2',JSON.stringify(eq))}catch(e){}
+  if(!ac)return;
+  const c=eq.off?flat():eq;
+  bands.forEach((b,i)=>b.gain.value=c.g[i]);
+  hp.frequency.value=eq.off?10:28;
+  clr.gain.value=c.clear/100*.35;pun.gain.value=c.punch/100*.5;
+  par.forEach((n,i)=>{const [fr,gn,q]=c.p[i];n.frequency.value=fr;n.gain.value=gn;n.Q.value=q});
+  low.gain.value=c.bass;mud.gain.value=-(c.bass*.25+c.voc*.3);
+  voc.gain.value=c.voc;air.gain.value=c.voc*.5;width.gain.value=c.d/100*.8;
+  // ลดระดับก่อนเข้าฟิลเตอร์ตามยอดที่บูสต์จริง กันเสียงแตก
+  const f=new Float32Array(200).map((_,i)=>20*1000**(i/199)),sum=new Float32Array(200).fill(1),m=new Float32Array(200),p=new Float32Array(200);
+  [...bands,low,mud,voc,air,...par].forEach(n=>{n.getFrequencyResponse(f,m,p);m.forEach((v,i)=>sum[i]*=v)});
+  // เผื่อให้บูสต์ได้ 6 dB เต็ม ๆ ส่วนเกินลดลงครึ่งเดียว ยอดเสียงให้ลิมิตเตอร์คุม
+  const over=Math.max(0,20*Math.log10(Math.max(...sum))-6);
+  pre.gain.value=eq.off?1:10**((eq.vol-over*.5)/20);
+}
+function fx(){
+  if(ac)return ac.resume();
+  const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+  ac=new C({latencyHint:'playback'});pre=ac.createGain();
+  let node=pre;[au,au2].forEach(a=>{a.n=ac.createGain();a.f=ac.createGain();ac.createMediaElementSource(a).connect(a.n);a.n.connect(a.f);a.f.connect(pre)});
+  const filt=(type,fr,q)=>{const b=ac.createBiquadFilter();b.type=type;b.frequency.value=fr;if(q!==undefined)b.Q.value=q;node.connect(b);return node=b};
+  hp=filt('highpass',28,-3);
+  bands=HZ.map(fr=>filt('peaking',fr,fr<=200?4:1.4));
+  low=filt('lowshelf',100);mud=filt('peaking',300,1);voc=filt('peaking',2800,.9);air=filt('highshelf',10000);
+  par=eq.p.map((_,i)=>filt(i===0?'lowshelf':i===5?'highshelf':'peaking',1000,1));
+  const st=ac.createGain();st.channelCount=2;st.channelCountMode='explicit';node.connect(st);
+  const lim=ac.createDynamicsCompressor();lim.threshold.value=-1;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.003;lim.release.value=.2;lim.connect(ac.destination);const an=ac.createAnalyser();an.fftSize=4096;an.smoothingTimeConstant=.78;lim.connect(an);anz=an;visual(an);st.connect(lim);
+  // 3D: ขยายเฉพาะส่วนต่างซ้ายขวาเหนือ 250 Hz เสียงร้องและเบสยังอยู่ตรงกลาง
+  const sp=ac.createChannelSplitter(2),side=ac.createGain(),mg=ac.createChannelMerger(2),sh=ac.createBiquadFilter(),inv=ac.createGain();
+  st.connect(sp);[.5,-.5].forEach((v,i)=>{const g=ac.createGain();g.gain.value=v;sp.connect(g,i);g.connect(side)});
+  sh.type='highpass';sh.frequency.value=250;width=ac.createGain();inv.gain.value=-1;
+  side.connect(sh);sh.connect(width);width.connect(mg,0,0);width.connect(inv);inv.connect(mg,0,1);mg.connect(lim);
+  // เสริมฮาร์มอนิก: แหลมให้ใส และเบสให้ได้ยินชัดแม้ลำโพงเล็ก
+  const curve=Float32Array.from({length:1025},(_,i)=>Math.tanh(3*(i/512-1)+.3)-Math.tanh(.3));
+  const flt=(type,fr)=>{const b=ac.createBiquadFilter();b.type=type;b.frequency.value=fr;return b};
+  const chain=(...n)=>n.reduce((a,b)=>(a.connect(b),b));
+  const shp=()=>{const w=ac.createWaveShaper();w.curve=curve;return w};
+  clr=ac.createGain();pun=ac.createGain();
+  chain(st,flt('highpass',4000),shp(),flt('highpass',6000),clr,lim);
+  chain(st,flt('lowpass',110),shp(),flt('highpass',70),flt('lowpass',300),pun,lim);
+  apply();
+}
+for(const a of [au,au2])a.addEventListener('play',()=>ac&&ac.resume());
+P.eq='M5 3v18M12 3v18M19 3v18M2 15h6M9 8h6M16 13h6';
+const hz=f=>f<1000?f:f/1000+'k';
+const unit=k=>['d','clear','punch'].includes(k)?'%':' dB';
+const sl=(k,t,max)=>`<label>${t} <b id="v${k}">${eq[k]}${unit(k)}</b><input type="range" data-k="${k}" min="0" max="${max}" step="${k==='d'?1:.5}" value="${eq[k]}"></label>`;
+function eqView(){
+  $('main').innerHTML=`<h1>ปรับเสียง EQ</h1><div class="bar">${Object.keys(PRE).map(n=>`<button class="${eq.name===n?'btn':'chip'}" data-p="${n}">${n}</button>`).join('')}</div><div class="bar"><button class="sw" data-off="1" role="switch" aria-checked="${!eq.off}"><i></i><span>Equalizer</span></button></div><div class="bar">${sl('vol','ความดัง',9)}${sl('voc','เสียงร้องชัด',6)}${sl('clear','ความใส',100)}${sl('punch','เบสชัด',100)}${sl('bass','บูสต์เบส',9)}${sl('d','เสียง 3D',100)}</div><div class="seg">${[['classic','แบบเดิม'],['pro','แบบมือโปร']].map(([k,t])=>`<button data-em="${k}" aria-pressed="${eqm===k}">${t}</button>`).join('')}</div><div class="pro"><canvas id="pq"></canvas><div class="bar"><small id="pi"></small><label>ความกว้างของย่าน (Q)<input type="range" id="pqq" min=".3" max="6" step=".1"></label></div></div><div class="classic"><div class="eq">${HZ.map((f,i)=>`<label><b id="g${i}">${eq.g[i]}</b><input type="range" data-g="${i}" min="-12" max="12" step=".5" value="${eq.g[i]}" aria-label="${f} Hz"><small>${hz(f)}</small></label>`).join('')}</div></div>`;
+  $('main').dataset.eqm=eqm;
+  fx();if(ac){apply();pqInit()}
+}
+let eqm='pro';try{eqm=localStorage.getItem('eqm')||eqm}catch(e){}
+document.body.addEventListener('click',e=>{
+  const k=e.target.closest('[data-em]')?.dataset.em;if(!k)return;
+  eqm=k;try{localStorage.setItem('eqm',k)}catch(x){}
+  $('main').dataset.eqm=k;
+  document.querySelectorAll('[data-em]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.em===k));
+});
+const FX=f=>Math.log(f/20)/Math.log(1000);
+function pqInfo(){
+  const [f,g,q]=eq.p[sel];
+  $('#pi').textContent=`จุด ${sel+1}: ${Math.round(f)} Hz, ${g.toFixed(1)} dB`;$('#pqq').value=q;$('#pqq').disabled=sel===0||sel===5;
+}
+function edit(){eq.name='';eq.off=false;$('[data-off]').setAttribute('aria-checked','true');apply();pqInfo()}
+function pqInit(){
+  const c=$('#pq');let drag=false;
+  const move=e=>{if(!drag)return;const r=c.getBoundingClientRect(),x=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),y=(e.clientY-r.top)/r.height;eq.p[sel][0]=20*1000**x;eq.p[sel][1]=Math.round(Math.max(-12,Math.min(12,(.5-y)*36))*2)/2;edit()};
+  c.onpointerdown=e=>{const r=c.getBoundingClientRect(),dist=([f,g])=>Math.hypot(e.clientX-r.left-FX(f)*r.width,e.clientY-r.top-(.5-g/36)*r.height);sel=eq.p.reduce((b,p,i)=>dist(p)<dist(eq.p[b])?i:b,0);drag=true;c.setPointerCapture(e.pointerId);pqInfo()};
+  c.onpointermove=move;c.onpointerup=c.onpointercancel=()=>drag=false;
+  c.ondblclick=()=>{eq.p[sel][1]=0;edit()};
+  $('#pqq').oninput=e=>{eq.p[sel][2]=+e.target.value;edit()};
+  pqInfo();
+  const fr=new Float32Array(240).map((_,i)=>20*1000**(i/239)),m=new Float32Array(240),ph=new Float32Array(240),data=new Uint8Array(anz.frequencyBinCount);
+  (function draw(){
+    if(!c.isConnected)return;requestAnimationFrame(draw);
+    const W=c.width=c.clientWidth*devicePixelRatio,H=c.height=c.clientHeight*devicePixelRatio,x=c.getContext('2d'),u=devicePixelRatio,tx=getComputedStyle(c).color;
+    x.font=11*u+'px Prompt,sans-serif';x.strokeStyle=x.fillStyle=tx;x.lineWidth=u;
+    x.globalAlpha=.18;for(const g of [-12,-6,0,6,12]){const y=(.5-g/36)*H;x.beginPath();x.moveTo(0,y);x.lineTo(W,y);x.stroke()}
+    for(const f of [50,100,200,500,1000,2000,5000,10000]){x.beginPath();x.moveTo(FX(f)*W,0);x.lineTo(FX(f)*W,H);x.stroke()}
+    x.globalAlpha=.6;for(const f of [50,200,1000,5000])x.fillText(hz(f),FX(f)*W+3*u,H-4*u);
+    anz.getByteFrequencyData(data);x.fillStyle='#8b5cf6';x.globalAlpha=.3;x.beginPath();x.moveTo(0,H);
+    fr.forEach((f,i)=>x.lineTo(i/239*W,H-data[Math.round(f*anz.fftSize/ac.sampleRate)]/255*H*.9));x.lineTo(W,H);x.fill();
+    const db=new Float32Array(240);if(!eq.off)[...bands,low,mud,voc,air,...par].forEach(n=>{n.getFrequencyResponse(fr,m,ph);m.forEach((v,i)=>db[i]+=20*Math.log10(v))});
+    x.globalAlpha=1;x.strokeStyle='#ff4f9a';x.lineWidth=2.5*u;x.beginPath();db.forEach((v,i)=>x.lineTo(i/239*W,(.5-v/36)*H));x.stroke();
+    eq.p.forEach(([f,g],i)=>{const px=FX(f)*W,py=(.5-g/36)*H;x.fillStyle=i===sel?'#ff8a6b':'#8b5cf6';x.beginPath();x.arc(px,py,11*u,0,7);x.fill();x.fillStyle='#fff';x.textAlign='center';x.fillText(i+1,px,py+4*u);x.textAlign='left'});
+  })();
+}
+document.body.addEventListener('click',e=>{
+  if(e.target.closest('[data-off]')){eq.off=!eq.off;fx();apply();return eqView()}
+  const n=e.target.closest('[data-p]')?.dataset.p;if(!n)return;
+  const [v,bass,d,vc]=PRE[n];
+  const g=HZ.map(f=>{if(f<=AN[0])return v[0];const i=AN.findIndex(a=>a>=f);if(i<0)return v[7];const t=Math.log(f/AN[i-1])/Math.log(AN[i]/AN[i-1]);return Math.round((v[i-1]+(v[i]-v[i-1])*t)*2)/2});
+  const x=n==='ปกติ'?0:35;
+  eq={p:flat().p,g,bass,d,voc:vc,vol:eq.vol,clear:x,punch:n==='รถแห่'?55:x,name:n,off:false};fx();apply();eqView();
+});
+document.body.addEventListener('input',e=>{
+  const {g,k}=e.target.dataset,x=+e.target.value;
+  if(g===undefined&&!k)return;
+  if(k){eq[k]=x;$('#v'+k).textContent=x+unit(k)}else{eq.g[g]=x;$('#g'+g).textContent=x}
+  eq.name='';eq.off=false;$('[data-off]').setAttribute('aria-checked','true');fx();apply();
+});
+function visual(an){
+  const c=$('#vz'),x=c.getContext('2d'),data=new Uint8Array(an.frequencyBinCount),N=64,peak=Array(N).fill(0);
+  const bin=f=>Math.round(f*an.fftSize/an.context.sampleRate);
+  c.onclick=()=>c.classList.toggle('big');
+  (function draw(){
+    requestAnimationFrame(draw);
+    const r=devicePixelRatio||1,W=Math.round(c.clientWidth*r),H=Math.round(c.clientHeight*r);
+    if(c.width!==W||c.height!==H){c.width=W;c.height=H}
+    an.getByteFrequencyData(data);x.clearRect(0,0,W,H);
+    const g=x.createLinearGradient(0,0,W,0);g.addColorStop(0,'#ff8a6b');g.addColorStop(.5,'#ff4f9a');g.addColorStop(1,'#8b5cf6');
+    const w=W/N,base=H*.72;
+    for(let i=0;i<N;i++){
+      const a=bin(30*(16000/30)**(i/N)),b=Math.max(a+1,bin(30*(16000/30)**((i+1)/N)));
+      let v=0;for(let j=a;j<b;j++)v=Math.max(v,data[j]);
+      const h=Math.max(2*r,(v/255)**1.6*(base-4*r));
+      peak[i]=Math.max(h,peak[i]-r*.7);
+      x.fillStyle=g;x.globalAlpha=1;x.fillRect(i*w+w*.15,base-h,w*.7,h);
+      x.fillRect(i*w+w*.15,base-peak[i]-3*r,w*.7,2*r);
+      x.globalAlpha=.25;x.fillRect(i*w+w*.15,base+2*r,w*.7,h*.38);
+    }
+  })();
+}
+// โหมดแอปมือถือ
+function setApp(on){
+  document.body.classList.toggle('app',on);
+  const b=$('#appbtn'),t=on?'ออกจากโหมดแอป':'เปิดโหมดแอปมือถือ';
+  b.title=t;b.setAttribute('aria-label',t);
+  b.innerHTML=on?ic('x'):'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2h8a2 2 0 012 2v16a2 2 0 01-2 2H8a2 2 0 01-2-2V4a2 2 0 012-2zM11 18h2"/></svg>';
+  try{localStorage.setItem('app',on?1:'')}catch(e){}
+}
+try{setApp(!!localStorage.getItem('app'))}catch(e){setApp(false)}
+$('#appbtn').onclick=()=>{
+  const on=!document.body.classList.contains('app');setApp(on);
+  try{(on?document.documentElement.requestFullscreen?.():document.fullscreenElement&&document.exitFullscreen())?.catch(()=>{})}catch(e){}
+  view=on?'now':'home';q='';render();
+};
+$('#now').onclick=()=>{if(document.body.classList.contains('app')){view='now';render()}};
+$('#pp').onclick=()=>{if(!cur){const a=shown().map(s=>s.id);if(a.length)play(a[0],a)}else if(au.paused)au.play();else{au.pause();au2.pause()}};
+$('#nx').onclick=()=>step(1);
+$('#pv').onclick=()=>au.currentTime>3?au.currentTime=0:step(-1);
+$('#sh').onclick=e=>{shuf=!shuf;const s=e.currentTarget.style;s.background=shuf?'var(--ac)':'';s.color=shuf?'var(--on)':''};
+$('#rp').onclick=e=>{rep=!rep;au.loop=rep;const s=e.currentTarget.style;s.background=rep?'var(--ac)':'';s.color=rep?'var(--on)':''};
+for(const a of [au,au2]){
+  a.volume=.8;
+  a.onplay=()=>{if(a===au){$('#pp').innerHTML=ic('pause');document.body.classList.add('playing')}};
+  a.onpause=()=>{if(a===au){$('#pp').innerHTML=ic('play');document.body.classList.remove('playing')}};
+  a.onended=()=>{if(a===au)step(1)};
+  a.ontimeupdate=()=>{
+    if(a!==au)return;
+    $('#t0').textContent=fmt(a.currentTime);$('#t1').textContent=fmt(a.duration);$('#sk').value=a.currentTime/a.duration*1000||0;
+    if(fade&&ac&&!rep&&!a.paused&&queue.length>1&&a.duration>fade*2&&a.duration-a.currentTime<=fade)step(1);
+  };
+}
+$('#sk').oninput=e=>{if(au.duration)au.currentTime=e.target.value/1000*au.duration};
+$('#vol').oninput=e=>au.volume=au2.volume=e.target.value;
+
+document.body.addEventListener('click',e=>{
+  const b=e.target.closest('[data-v],[data-a]');if(!b)return;
+  if(b.dataset.v){view=b.dataset.v;q='';return render()}
+  const a=b.dataset.a,id=b.closest('[data-id]')?.dataset.id,s=songs.find(x=>x.id===id),l=lists.find(x=>x.id===view);
+  const all=()=>shown().map(x=>x.id);
+  if(a==='upload')$('#file').click();
+  if(a==='play')play(id,all());
+  if(a==='all'&&l.ids.length)play(all()[0],all());
+  if(a==='new')ask('ตั้งชื่ออัลบั้ม',[['ชื่ออัลบั้ม','']],([name])=>{const n={id:uid(),name,ids:[]};lists.push(n);save('lists',n);view=n.id;q='';render()});
+  if(a==='rename')ask('เปลี่ยนชื่ออัลบั้ม',[['ชื่ออัลบั้ม',l.name]],([n])=>{l.name=n;save('lists',l);render()});
+  if(a==='drop')ask('ลบอัลบั้มนี้? เพลงยังอยู่ในคลัง',[],()=>{lists=lists.filter(x=>x!==l);del('lists',l.id);view='home';render()},'ลบ');
+  if(a==='edit')ask('แก้ไขข้อมูลเพลง',[['ชื่อเพลง',s.title],['ศิลปิน',s.artist]],([t,r])=>{s.title=t;s.artist=r;save('songs',s);render()});
+  if(a==='del')ask('ลบเพลง “'+s.title+'” ออกจากคลัง?',[],()=>{songs=songs.filter(x=>x!==s);del('songs',id);lists.forEach(x=>{x.ids=x.ids.filter(i=>i!==id);save('lists',x)});queue=queue.filter(i=>i!==id);if(cur===id){au.pause();au.removeAttribute('src');cur=null;$('#now').innerHTML=''}render()},'ลบ');
+  if(a==='add'){
+    if(!lists.length)return alertBox('สร้างอัลบั้มก่อน แล้วจึงเพิ่มเพลง');
+    const d=$('dialog');d.innerHTML='<b>เพิ่มลงอัลบั้ม</b>'+lists.map(x=>`<button class="nv" data-l="${x.id}">${esc(x.name)}${x.ids.includes(id)?' ✓':''}</button>`).join('')+'<button class="nv">ปิด</button>';
+    d.querySelectorAll('button').forEach(btn=>btn.onclick=ev=>{ev.stopPropagation();const x=lists.find(y=>y.id===btn.dataset.l);if(x&&!x.ids.includes(id)){x.ids.push(id);save('lists',x)}d.close();render()});
+    d.showModal();
+  }
+  if(a==='up'||a==='down'||a==='out'){
+    const i=l.ids.indexOf(id),j=i+(a==='up'?-1:1);
+    if(a==='out')l.ids.splice(i,1);else if(j>=0&&j<l.ids.length)[l.ids[i],l.ids[j]]=[l.ids[j],l.ids[i]];
+    save('lists',l);render();
+  }
+});
+document.body.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;$('#rows').innerHTML=rows()}if(e.target.id==='so'){sort=e.target.value;$('#rows').innerHTML=rows()}});
+$('#file').onchange=async e=>{
+  for(const f of e.target.files){
+    const p=f.name.replace(/\.[^.]+$/,'').split(' - ');
+    const s={id:uid(),artist:p.length>1?p.shift():'ไม่ทราบศิลปิน',title:p.join(' - '),blob:f,at:Date.now()};
+    songs.push(s);await save('songs',s);
+  }
+  e.target.value='';view='lib';q='';render();
+};
+
+// เพลงบนเว็บ: อ่านรายชื่อไฟล์ในโฟลเดอร์ songs จาก GitHub
+async function webSongs(){
+  if(!location.hostname.endsWith('.github.io'))return [];
+  const user=location.hostname.split('.')[0],repo=location.pathname.split('/').filter(x=>x&&!x.endsWith('.html'))[0]||location.hostname;
+  try{
+    const r=await fetch(`https://api.github.com/repos/${user}/${repo}/contents/songs`);
+    if(!r.ok)throw 0;
+    return (await r.json()).filter(f=>/\.(mp3|m4a|ogg|wav)$/i.test(f.name)).map((f,i)=>{
+      const p=f.name.replace(/\.[^.]+$/,'').split(' - ');
+      return {id:'web:'+f.name,artist:p.length>1?p.shift():'ไม่ทราบศิลปิน',title:p.join(' - '),url:'songs/'+encodeURIComponent(f.name),at:i};
+    });
+  }catch(e){alertBox('โหลดรายชื่อเพลงไม่ได้ ลองรีเฟรชอีกครั้งภายหลัง');return []}
+}
+
+(async()=>{
+  try{
+    const o=indexedDB.open('mymusic',1);
+    o.onupgradeneeded=()=>['songs','lists','meta'].forEach(n=>o.result.createObjectStore(n,{keyPath:'id'}));
+    db=await req(o);
+    songs=(await req(store('songs').getAll())).filter(s=>s.blob&&!s.id.startsWith('demo')).sort((a,b)=>a.at-b.at);
+    lists=(await req(store('lists').getAll())).filter(l=>l.id!=='demolist');
+  }catch(e){db=null}
+  songs=[...await webSongs(),...songs];
+  render();
+})();
+</script>
+</body>
+</html>
